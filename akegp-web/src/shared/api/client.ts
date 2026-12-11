@@ -74,6 +74,38 @@ export type ArchitectureRule = {
 
 export type ArchitectureRuleInput = Omit<ArchitectureRule, "id" | "ruleId" | "projectId" | "adrDisplayId" | "createdAt" | "updatedAt">;
 
+export type GeneratedRule = Omit<ArchitectureRuleInput, "adrId" | "severity"> & {
+  severity: RuleSeverity | null;
+  severityJustification: string;
+  supportingDecisionText: string;
+};
+export type RuleCandidate = {
+  candidateId: string;
+  rule: GeneratedRule;
+  status: "PENDING" | "ACCEPTED" | "DISMISSED";
+  savedRule: ArchitectureRule | null;
+};
+export type RuleGeneration = {
+  generationId: string;
+  projectId: string;
+  adr: ADR;
+  architectureStyles: ArchitectureStyle[];
+  expiresAt: string;
+  rules: RuleCandidate[];
+  unresolvedConstraints: { text: string; explanation: string }[];
+};
+export const ruleGenerationApi = {
+  generate: (project: string, adrId: string) => request<RuleGeneration>(`/api/rules/projects/${project}/rule-generations`, {
+    method: "POST", body: JSON.stringify({ adrId }),
+  }),
+  accept: (project: string, generation: string, candidate: string, rule: GeneratedRule) =>
+    request<ArchitectureRule>(`/api/rules/projects/${project}/rule-generations/${generation}/candidates/${candidate}/accept`, {
+      method: "POST", body: JSON.stringify(rule),
+    }),
+  dismiss: (project: string, generation: string, candidate: string) =>
+    request<void>(`/api/rules/projects/${project}/rule-generations/${generation}/candidates/${candidate}`, { method: "DELETE" }),
+};
+
 export type RepositoryFiles = {
   projectId: string;
   repositoryUrl: string;
