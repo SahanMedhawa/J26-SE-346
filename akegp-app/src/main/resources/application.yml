@@ -13,6 +13,15 @@ spring:
   flyway:
     enabled: false
 akegp:
+  gemini:
+    # Stable low-latency model, verified through the application endpoint with ADR-013.
+    model: ${AKEGP_GEMINI_MODEL:gemini-3.1-flash-lite}
+    # Non-streaming structured generation was observed exceeding the former 60-second read limit.
+    # Keep the connection timeout at 10 seconds; this is the bounded socket-read allowance.
+    timeout-ms: ${AKEGP_GEMINI_TIMEOUT_MS:120000}
+    # Keep reasoning enabled; LOW suits constrained extraction. MEDIUM/HIGH remain available.
+    # DEFAULT omits the setting when using a model that needs its provider defaults.
+    thinking-level: ${AKEGP_GEMINI_THINKING_LEVEL:LOW}
   enforcement:
     persistence: jdbc
     conformance: mock
